@@ -216,6 +216,20 @@ type VaultSnapshot @entity(immutable: true) {
   borrowApy: BigDecimal!
 }
 
+type VaultFeeSnapshot @entity(immutable: true) {
+  " Vault address + timestamp "
+  id: ID!
+  vault: Vault!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  totalFees: BigInt!
+  totalProtocolFees: BigInt!
+  totalRefunds: BigInt!
+  dailyFees: BigInt!
+  dailyProtocolFees: BigInt!
+  dailyRefunds: BigInt!
+}
+
 type VaultStrategyReported @entity(immutable: true) {
   " Vault address + strategy address + txHash "
   id: ID!

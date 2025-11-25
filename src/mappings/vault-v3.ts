@@ -22,7 +22,7 @@ import {
   DebtPurchased as DebtPurchasedEvent,
   Shutdown as ShutdownEvent,
   VaultV3,
-} from "../../generated/VaultV3/VaultV3";
+} from "../../generated/templates/VaultV3/VaultV3";
 import {
   Address,
   BigInt,
@@ -43,9 +43,17 @@ import {
   convertAssetsToBorrowToken,
   getOrCreateStrategy,
 } from "../modules/strategy";
-import { BIGINT_MINUS_ONE, BIGINT_ONE, ZERO_ADDRESS } from "../utils/constants";
+import {
+  BIGINT_MINUS_ONE,
+  BIGINT_ONE,
+  ZERO_ADDRESS,
+  INDEX_END_BLOCK,
+} from "../utils/constants";
 
 export function handleBlock(block: ethereum.Block): void {
+  if (block.number.gt(INDEX_END_BLOCK)) {
+    return;
+  }
   // Creates hourly, daily, and weekly snapshots based on the timestamp
   createVaultSnapshot(dataSource.address(), block.timestamp, block.number);
 }
@@ -53,6 +61,9 @@ export function handleBlock(block: ethereum.Block): void {
 export function handleApproval(event: ApprovalEvent): void {}
 
 export function handleDeposit(event: DepositEvent): void {
+  if (event.block.number.gt(INDEX_END_BLOCK)) {
+    return;
+  }
   createTransactionHistory(event, null);
   const vault = getOrCreateVault(event.address);
 
@@ -102,6 +113,9 @@ export function handleDeposit(event: DepositEvent): void {
 }
 
 export function handleWithdraw(event: WithdrawEvent): void {
+  if (event.block.number.gt(INDEX_END_BLOCK)) {
+    return;
+  }
   createTransactionHistory(null, event);
   const vault = getOrCreateVault(event.address);
 
@@ -151,6 +165,9 @@ export function handleWithdraw(event: WithdrawEvent): void {
 export function handleTransfer(event: TransferEvent): void {}
 
 export function handleStrategyChanged(event: StrategyChangedEvent): void {
+  if (event.block.number.gt(INDEX_END_BLOCK)) {
+    return;
+  }
   // If change_type is 1, strategy was added;
   // If change_type is 2, strategy was removed
 
@@ -221,6 +238,9 @@ export function handleShutdown(event: ShutdownEvent): void {}
 /////////////////////////////////////////////////////////////////
 
 export function handleStrategyReported(event: StrategyReportedEvent): void {
+  if (event.block.number.gt(INDEX_END_BLOCK)) {
+    return;
+  }
   const vault = getOrCreateVault(event.address);
   vault.totalGain = vault.totalGain.plus(event.params.gain);
   vault.totalLoss = vault.totalLoss.plus(event.params.loss);

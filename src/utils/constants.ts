@@ -18,6 +18,12 @@ export const ONE_HOUR_IN_SECONDS = BigInt.fromI32(3600);
 export const ONE_DAY_IN_SECONDS = BigInt.fromI32(86400);
 export const ONE_WEEK_IN_SECONDS = BigInt.fromI32(7).times(ONE_DAY_IN_SECONDS);
 
+// Optional safety cutoff that lets us stop indexing once a certain block is reached.
+// Default is a very high value so the indexer continues indefinitely unless updated.
+export const INDEX_END_BLOCK = BigInt.fromString(
+  "1000000000000000000000000000"
+);
+
 export namespace TransactionType {
   export const Invalid = "Invalid";
   export const VaultDeposit = "VaultDeposit";

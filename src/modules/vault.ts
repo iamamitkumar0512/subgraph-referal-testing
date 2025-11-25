@@ -1,6 +1,7 @@
 import { Address, BigInt, Bytes } from "@graphprotocol/graph-ts";
 import {
   Vault,
+  VaultFeeSnapshot,
   VaultSnapshot,
   VaultStrategyReported,
 } from "../../generated/schema";
@@ -16,9 +17,14 @@ import {
 import {
   VaultV3,
   StrategyReported as StrategyReportedEvent,
-} from "../../generated/VaultV3/VaultV3";
+} from "../../generated/templates/VaultV3/VaultV3";
 import { getOrCreateProtocolStats } from "./protocol";
-import { getAssetPriceInBorrowToken, getOrCreateStrategy, getPtPriceInAsset, getStrategyPricePerShare } from "./strategy";
+import {
+  getAssetPriceInBorrowToken,
+  getOrCreateStrategy,
+  getPtPriceInAsset,
+  getStrategyPricePerShare,
+} from "./strategy";
 
 export function getOrCreateVault(vaultAddress: Bytes): Vault {
   let vault = Vault.load(vaultAddress);
@@ -171,6 +177,7 @@ export function createVaultSnapshot(
 
   // Daily snapshot
   if (vault.lastDailySnapshot.plus(ONE_DAY_IN_SECONDS) < timestamp) {
+    const previousDailySnapshotTimestamp = vault.lastDailySnapshot;
     vault.lastDailySnapshot = timestamp;
     vault.save();
 
@@ -190,6 +197,15 @@ export function createVaultSnapshot(
 
     snapshot.totalAssets = getVaultTotalAssets(Address.fromBytes(vaultAddress));
     snapshot.save();
+
+    createVaultFeeSnapshot(
+      vault,
+      vaultAddress,
+      timestamp,
+      blockNumber,
+      previousDailySnapshotTimestamp
+    );
+
     return;
   }
 
@@ -252,4 +268,49 @@ export function createVaultStrategyReportedSnapshot(
   );
   vaultStrategyReported.pricePerShareUnderlying = vault.pricePerShareUnderlying;
   vaultStrategyReported.save();
+}
+
+function createVaultFeeSnapshot(
+  vault: Vault,
+  vaultAddress: Bytes,
+  timestamp: BigInt,
+  blockNumber: BigInt,
+  previousSnapshotTimestamp: BigInt
+): void {
+  const snapshotId = vaultAddress
+    .toHexString()
+    .concat(timestamp.toString())
+    .concat("-Fee");
+
+  const snapshot = new VaultFeeSnapshot(snapshotId);
+  snapshot.vault = vault.id;
+  snapshot.timestamp = timestamp;
+  snapshot.blockNumber = blockNumber;
+  snapshot.totalFees = vault.totalFees;
+  snapshot.totalProtocolFees = vault.totalProtocolFees;
+  snapshot.totalRefunds = vault.totalRefunds;
+
+  let priorTotalFees = BIGINT_ZERO;
+  let priorProtocolFees = BIGINT_ZERO;
+  let priorRefunds = BIGINT_ZERO;
+
+  if (!previousSnapshotTimestamp.equals(BIGINT_ZERO)) {
+    const previousSnapshotId = vaultAddress
+      .toHexString()
+      .concat(previousSnapshotTimestamp.toString())
+      .concat("-Fee");
+    const previousSnapshot = VaultFeeSnapshot.load(previousSnapshotId);
+
+    if (previousSnapshot) {
+      priorTotalFees = previousSnapshot.totalFees;
+      priorProtocolFees = previousSnapshot.totalProtocolFees;
+      priorRefunds = previousSnapshot.totalRefunds;
+    }
+  }
+
+  snapshot.dailyFees = vault.totalFees.minus(priorTotalFees);
+  snapshot.dailyProtocolFees = vault.totalProtocolFees.minus(priorProtocolFees);
+  snapshot.dailyRefunds = vault.totalRefunds.minus(priorRefunds);
+
+  snapshot.save();
 }
