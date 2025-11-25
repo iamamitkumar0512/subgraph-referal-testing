@@ -3,7 +3,7 @@ import {
   Deposit as DepositEvent,
   Withdraw as WithdrawEvent,
   Transfer as TransferEvent,
-} from "../../generated/VaultV3/VaultV3";
+} from "../../generated/templates/VaultV3/VaultV3";
 import { BIGINT_ZERO, TransactionType } from "../utils/constants";
 
 /**

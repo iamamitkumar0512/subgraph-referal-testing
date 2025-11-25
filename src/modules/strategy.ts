@@ -3,7 +3,7 @@ import { Strategy } from "../../generated/schema";
 import { BIGINT_ZERO, ZERO_ADDRESS } from "../utils/constants";
 import { getOrCreateVault } from "./vault";
 
-import { ITokenizedStrategy } from "../../generated/VaultV3/ITokenizedStrategy";
+import { ITokenizedStrategy } from "../../generated/templates/ITokenizedStrategy/ITokenizedStrategy";
 import { getOrCreateProtocolStats } from "./protocol";
 import { LeveragedStrategy } from "../../generated/templates/LeveragedStrategy/LeveragedStrategy";
 
