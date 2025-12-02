@@ -1,14 +1,16 @@
 {
-  "name": "ceres-sonic",
-  "license": "UNLICENSED",
+  "name": "sepolia-vault-subgraph",
+  "version": "1.0.0",
+  "description": "Subgraph for tracking user shares and profit snapshots on Sepolia testnet",
+  "license": "MIT",
   "scripts": {
     "codegen": "graph codegen",
     "build": "graph build",
-    "deploy": "dotenv -- sh -c 'graph deploy ceres-alchemy --version-label $VERSION_LABEL --node https://subgraphs.alchemy.com/api/subgraphs/deploy --deploy-key $ALCH_DEPLOY_KEY --ipfs https://ipfs.satsuma.xyz'",
-    "deploy-graph": "graph deploy --node https://api.studio.thegraph.com/deploy/ ceres-sonic",
-    "create-local": "graph create --node http://localhost:8020/ ceres-sonic",
-    "remove-local": "graph remove --node http://localhost:8020/ ceres-sonic",
-    "deploy-local": "graph deploy --node http://localhost:8020/ --ipfs http://localhost:5001 ceres-sonic",
+    "deploy": "dotenv -- sh -c 'graph deploy $SUBGRAPH_NAME --version-label $VERSION_LABEL --node https://subgraphs.alchemy.com/api/subgraphs/deploy --deploy-key $ALCHEMY_DEPLOY_KEY --ipfs https://ipfs.satsuma.xyz'",
+    "deploy-studio": "graph deploy --studio sepolia-vault-subgraph",
+    "create-local": "graph create --node http://localhost:8020/ sepolia-vault-subgraph",
+    "remove-local": "graph remove --node http://localhost:8020/ sepolia-vault-subgraph",
+    "deploy-local": "graph deploy --node http://localhost:8020/ --ipfs http://localhost:5001 sepolia-vault-subgraph",
     "test": "graph test"
   },
   "dependencies": {
@@ -19,5 +21,5 @@
     "dotenv-cli": "^10.0.0",
     "matchstick-as": "0.6.0"
   },
-  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
+  "packageManager": "yarn@1.22.22"
 }
